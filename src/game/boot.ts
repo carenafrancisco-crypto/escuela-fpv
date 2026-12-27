@@ -92,7 +92,7 @@ export async function boot(o: BootOptions = {}): Promise<App | null> {
         ? { en: `Graphics are one step lower now: ${name.en}.`, tr: `Grafik bir kademe düşürüldü, artık ${name.tr}.` }
         : { en: `The browser closed the game while a map was loading, most likely for lack of memory. Graphics are one step lower now: ${name.en}.`, tr: `Harita yüklenirken tarayıcı oyunu kapattı, büyük ihtimalle bellek yetmedi. Grafik bir kademe düşürüldü, artık ${name.tr}.` };
     }
-    if (query.get('lang')) settings.value = { ...settings.value, language: query.get('lang') === 'tr' ? 'tr' : 'en' };
+    if (query.get('lang')) settings.value = { ...settings.value, language: query.get('lang') === 'tr' ? 'tr' : query.get('lang') === 'en' ? 'en' : 'es' };
     input.applySettings(settings.value.controls);
     engine.applySettings(settings.value.graphics);
     audio.applySettings(settings.value.audio);

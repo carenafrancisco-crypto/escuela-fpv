@@ -582,7 +582,7 @@ export interface ControlSettings {
 export interface InterfaceSettings { scale: number; motion: 'auto' | 'full' | 'reduced'; /** Race clock, lap, delta */ hud: boolean; /** Loading tips and lesson advice */ tips: boolean }
 export interface Settings {
   version: 1;
-  language: 'en' | 'tr';
+  language: 'en' | 'tr' | 'es';
   graphics: GraphicsSettings;
   feed: FeedSettings;
   audio: AudioSettings;
