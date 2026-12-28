@@ -3,6 +3,7 @@ import { app } from '../../core/app';
 import { L, lang, t } from '../../core/i18n';
 import { progress, route, setSetting, settings } from '../../core/store';
 import { knownOf, nextOf, startingPoint, type Experience } from '../../game/lessons/order';
+import { schoolOnly } from '../../game/lessons/school';
 import type { L10n } from '../../core/types';
 import type { ChapterId, LessonMeta } from '../../game/lessons/types';
 import { chapters, currentDrone, droneById, launch, lessons, mapInfo } from '../content';
@@ -37,13 +38,13 @@ export function Training() {
   return (
     <Screen section="train" class="train" scrim="none" actions={<p class="train-total"><Icon name="star" /><b class="t-num">{total}</b><span class="t-num t-muted">/ {all.length * 3}</span></p>}>
       <div class="maps-photo" key={lesson?.map} aria-hidden="true">{lesson && <MapPicture id={lesson.map} />}</div>
-      <Tabs vertical shoulder class="train-chapters" label={t(L('Chapters', 'Bölümler'))} value={ch} onChange={(c) => { setCh(c); }} tabs={[{ id: 'today' as const, label: t(L('Today', 'Bugün')) }, ...chs.map((c) => {
+      <Tabs vertical shoulder class="train-chapters" label={t(L('Chapters', 'Bölümler'))} value={ch} onChange={(c) => { setCh(c); }} tabs={[...(schoolOnly() ? [] : [{ id: 'today' as const, label: t(L('Today', 'Bugün')) }]), ...chs.map((c) => {
         const ls = all.filter((l) => l.category === c.id), n = ls.filter((l) => starsOf(l.id)).length;
         return { id: c.id, label: t(c.title), badge: n === ls.length ? '✓' : `${n}/${ls.length}` };
-      }), { id: 'skills' as const, label: t(L('Your skills', 'Becerilerin')) }]} />
+      }), ...(schoolOnly() ? [] : [{ id: 'skills' as const, label: t(L('Your skills', 'Becerilerin')) }])]} />
       {ch === 'today' ? <Practice /> : ch === 'skills' ? <Skills /> : <section class="train-lessons" aria-label={chapter ? t(chapter.title) : ''}>
         {chapter && <p class="train-blurb">{t(chapter.blurb)}</p>}
-        {total === 0 && <div class="train-level" data-hit><span>{t(L('Flown before? Start with', 'Daha önce uçtun mu? Buradan başla:'))}</span>{EXPERIENCE.map(([e, name]) => { const l = all.find((x) => x.id === startingPoint(e)); return l && <Button key={e} size="s" onClick={() => { setCh(l.category); setId(l.id); }}>{t(name)}</Button>; })}</div>}
+        {total === 0 && !schoolOnly() && <div class="train-level" data-hit><span>{t(L('Flown before? Start with', 'Daha önce uçtun mu? Buradan başla:'))}</span>{EXPERIENCE.map(([e, name]) => { const l = all.find((x) => x.id === startingPoint(e)); return l && <Button key={e} size="s" onClick={() => { setCh(l.category); setId(l.id); }}>{t(name)}</Button>; })}</div>}
         <ol class="route" data-hit>
           {list.map((l, i) => (
             <li key={l.id} class={`${starsOf(l.id) ? 'done' : ''} ${l.id === lesson?.id ? 'on' : ''} ${l.id === next?.id ? 'next' : ''}`}>

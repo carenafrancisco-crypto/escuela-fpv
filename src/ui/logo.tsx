@@ -10,7 +10,17 @@ const LETTERS: [x: number, path: string][] = [
   [652, 'M0 0H88V21H25V39H83V60H25V79H90V100H0Z'],
 ];
 
-export function Wordmark({ class: cls, bar = 'var(--yellow)' }: { class?: string; bar?: string }) {
+/** Escuela FPV is a changed version, so it does not carry the wordmark of the original. */
+export function Wordmark({ class: cls }: { class?: string }) {
+  return (
+    <svg class={cls} viewBox="0 0 757 102" role="img" aria-label="Escuela FPV" fill="currentColor">
+      <text x="0" y="84" font-family="Archivo, system-ui, sans-serif" font-weight="800" font-size="104" textLength="750" lengthAdjust="spacingAndGlyphs">Escuela <tspan fill="var(--yellow)">FPV</tspan></text>
+    </svg>
+  );
+}
+
+/** The wordmark of the original, for its credits. */
+export function AirmodeWordmark({ class: cls, bar = 'var(--yellow)' }: { class?: string; bar?: string }) {
   return (
     <svg class={cls} viewBox="-14 -1 757 102" role="img" aria-label="AIRMODE" fill="currentColor">
       <mask id="am-cut" maskUnits="userSpaceOnUse" x="-20" y="-5" width="160" height="110"><path d="M-20 -5h160v110h-160z" fill="#fff" /><path d={GAP} fill="#000" /></mask>

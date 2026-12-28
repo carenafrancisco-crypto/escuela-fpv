@@ -1,7 +1,7 @@
 {
-  "name": "AIRMODE FPV simulator",
-  "short_name": "AIRMODE",
-  "description": "Open source acro FPV drone simulator",
+  "name": "Escuela FPV",
+  "short_name": "Escuela FPV",
+  "description": "Escuela para aprender a volar drones FPV. Versión modificada de AIRMODE.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

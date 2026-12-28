@@ -86,17 +86,19 @@ export const CONTROLS_DEFAULT: ControlSettings = {
 };
 
 export function defaultSettings(quality: QualityLevel = 'high'): Settings {
+  const language = detectLanguage(), school = language === 'es';
   return {
     version: 1,
-    language: detectLanguage(),
+    language,
     graphics: presetFor(quality),
     feed: { style: 'camera', signal_loss: 0.6, lens: 0.5, props_in_view: true, vignette: 0.35, grain: 0.25, sharpen: 0.3, aspect: 'fill' },
     audio: { master: 0.8, motors: 0.8, wind: 0.7, ambience: 0.6, ui: 0.5, crash: 0.8, mode: 'onboard', voice_laps: true },
     osd: { font: 'betaflight', scale: 1, elements: OSD_DEFAULT.map((e) => ({ ...e })), units: 'metric', sticks: true, sticks_mode: 2 },
     gameplay: { damage: 1, battery: 1, motor_heat: false, propwash: 1, ground_effect: 1, wind: 1, auto_reset: true, reset_delay_s: 1.2, ghost: 'best', guide_line: false, gate_assist: false, slowmo: 1 },
-    controls: structuredClone(CONTROLS_DEFAULT),
+    // Beginners start with the school drone, and it levels itself
+    controls: { ...structuredClone(CONTROLS_DEFAULT), ...(school ? { default_mode: 1 } : {}) },
     pilot_name: 'Pilot',
-    drone_id: 'vanta-5-freestyle',
+    drone_id: school ? 'trainer-5' : 'vanta-5-freestyle',
     seen_intro: false,
     interface: { scale: 1, motion: 'auto', hud: true, tips: true },
   };

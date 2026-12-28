@@ -4,6 +4,7 @@ import { app } from '../core/app';
 import { back, go, route, settings, userDrones, userMaps } from '../core/store';
 import { L, t } from '../core/i18n';
 import type { DroneConfig, DroneStats, MapDef, MapEntry, SessionRequest } from '../core/types';
+import { inSchool } from '../game/lessons/school';
 import type { Chapter, LessonMeta } from '../game/lessons/types';
 import { hud, resetHud } from './hud-state';
 import { toast } from './kit';
@@ -13,8 +14,10 @@ export type MapInfo = MapEntry & { user?: boolean };
 
 export const builtinMaps = signal<MapInfo[]>([]);
 export const presets = signal<DroneConfig[]>([]);
-export const lessons = signal<LessonMeta[]>([]);
-export const chapters = signal<Chapter[]>([]);
+const allLessons = signal<LessonMeta[]>([]), allChapters = signal<Chapter[]>([]);
+/** The course of the current language, see school.ts. */
+export const lessons = computed(() => inSchool(allLessons.value));
+export const chapters = computed(() => allChapters.value.filter((c) => lessons.value.some((l) => l.category === c.id)));
 export const droneStats = signal<((d: DroneConfig) => DroneStats | null) | null>(null);
 export const contentReady = signal(false);
 
@@ -83,7 +86,7 @@ export async function loadContent(src: ContentSource): Promise<void> {
   await Promise.all([
     part('maps', src.maps(), (m) => { builtinMaps.value = m; }),
     part('drones', src.drones(), (d) => { presets.value = d.presets; droneStats.value = d.stats; }),
-    part('lessons', src.lessons(), (l) => { lessons.value = l.lessons; chapters.value = [...l.chapters].sort((a, b) => a.order - b.order); }),
+    part('lessons', src.lessons(), (l) => { allLessons.value = l.lessons; allChapters.value = [...l.chapters].sort((a, b) => a.order - b.order); }),
   ]);
   contentReady.value = true;
 }

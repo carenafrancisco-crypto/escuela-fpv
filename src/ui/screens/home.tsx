@@ -6,6 +6,7 @@ import { bestTimes, go, progress, setSetting, settings } from '../../core/store'
 import type { L10n } from '../../core/types';
 import { dailyFor, dailyStreak } from '../../game/daily';
 import { nextOf } from '../../game/lessons/order';
+import { schoolOnly } from '../../game/lessons/school';
 import { allDrones, allMaps, builtinMaps, currentDrone, droneStats, lastSession, launch, lessons, mapInfo } from '../content';
 import { touchScreen } from '../hud-state';
 import { hostName, room } from '../online';
@@ -26,7 +27,7 @@ function useItems(): Item[] {
   const stars = lessons.value.reduce((n, l) => n + (progress.value[l.id]?.stars ?? 0), 0);
   const courses = allMaps.value.reduce((n, m) => n + m.courses.length, 0);
   const daily = dailyFor(builtinMaps.value), today = mapInfo(daily?.map), done = (day: string) => progress.value[`daily/${day}`]?.stars ?? 0;
-  return [
+  const items: Item[] = [
     { id: 'fly', label: L('Fly', 'Uç'), note: () => (map ? `${t(map.name)}${course ? `, ${t(course.name)}` : last?.mode === 'freestyle' ? ', freestyle' : ''}${drone ? t(L(' with {d}', ', {d} ile'), { d: drone.name }) : ''}` : ''), run: () => { if (last && last.mode !== 'training' && map && drone) void launch({ map, drone, mode: course ? 'race' : last.mode === 'freestyle' ? 'freestyle' : 'free', course: course?.id }); else go('maps', map?.id); } },
     { id: 'train', label: L('Training', 'Eğitim'), note: () => (lessons.value.length ? (nextLesson ? t(L('Next: {l}. {s} of {m} stars', 'Sırada: {l}. {m} yıldızdan {s}'), { l: t(nextLesson.title), s: stars, m: lessons.value.length * 3 }) : t(L('All lessons done, {s} of {m} stars', 'Bütün dersler bitti, {m} yıldızdan {s}'), { s: stars, m: lessons.value.length * 3 })) : t(L('From first hover to freestyle', 'İlk hover’dan freestyle’a'))), run: () => go('train') },
     ...(daily && today && drone ? [{ id: 'daily', label: L('Daily challenge', 'Günün görevi'), note: () => {
@@ -38,6 +39,13 @@ function useItems(): Item[] {
     { id: 'maps', label: L('Maps', 'Haritalar'), note: () => t(L('{n} places, from a living room to a mountain', 'Oturma odasından dağa {n} yer'), { n: allMaps.value.length }), run: () => go('maps') },
     { id: 'garage', label: L('Garage', 'Garaj'), note: () => t(L('Build, tune and paint your drones', 'Drone’larını topla, ayarla, boya')), run: () => go('garage') },
     { id: 'designer', label: L('Map designer', 'Harita tasarımı'), note: () => t(L('Make a track and race it', 'Kendi pistini kur, yarış')), run: () => go('designer') },
+  ];
+  if (!schoolOnly()) return items;
+  // Two ways in: learn, or fly freely over the training ground. The rest of AIRMODE stays reachable in the other languages.
+  const field = mapInfo('proving-ground');
+  return [
+    items.find((x) => x.id === 'train')!,
+    { id: 'fly', label: L('Fly', 'Uç'), note: () => (field && drone ? `${t(field.name)}${t(L(' with {d}', ', {d} ile'), { d: drone.name })}` : ''), run: () => { if (field && drone) void launch({ map: field, drone, mode: 'free' }); } },
   ];
 }
 
@@ -59,12 +67,12 @@ export function Home() {
       </nav>
       <div class="home-top">
         <DeviceStatus />
-        <Button icon="replay" onClick={() => go('replays')}>{t(L('Replays', 'Tekrarlar'))}</Button>
+        {!schoolOnly() && <Button icon="replay" onClick={() => go('replays')}>{t(L('Replays', 'Tekrarlar'))}</Button>}
         <Button icon="settings" onClick={() => go('settings')}>{t(L('Settings', 'Ayarlar'))}</Button>
         {canFill && <IconButton icon="fullscreen" label={t(filled.value ? L('Leave full screen', 'Tam ekrandan çık') : L('Full screen', 'Tam ekran'))} variant="solid" onClick={toggleFull} />}
         <IconButton icon="info" label={t(L('Credits and licences', 'Emeği geçenler ve lisanslar'))} variant="solid" onClick={() => go('credits')} />
       </div>
-      <DronePlate />
+      {!schoolOnly() && <DronePlate />}
       <Hints />
     </main>
   );

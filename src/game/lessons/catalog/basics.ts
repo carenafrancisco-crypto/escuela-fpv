@@ -1,10 +1,12 @@
 import { L } from '../../../core/i18n';
 import { CIRCLE, HOVER, LAUNCH, PADS } from '../field';
-import type { LessonDef, Zone } from '../types';
+import type { LessonDef, PathSpec, Zone } from '../types';
 import { ANIM } from './anims';
 
 const box = (x: number, y: number, z: number, hx: number, hy: number, hz = hx): Zone => ({ shape: 'box', at: [x, y, z], half: [hx, hy, hz] });
 const [hx, , hz] = HOVER;
+/** Laps around the cones, wider than the cones themselves. */
+const lap = (turns: number): PathSpec => ({ kind: 'circle', at: [CIRCLE.at[0], 3, CIRCLE.at[2]], r: 14, from: 180, turns });
 const easy = { damage: 0 as const, wind: 0, propwash: 0.5, battery: 0 as const };
 
 export const BASICS: LessonDef[] = [
@@ -85,6 +87,20 @@ export const BASICS: LessonDef[] = [
       { id: 'home', title: L('Home', 'Eve dönüş'), text: L('And back to the launch pad. Land and disarm.', 'Şimdi kalkış pedine geri dön. İn ve disarm et.'), sticks: ANIM.land, goal: { type: 'land', at: LAUNCH, r: 1.6, max_touch: 1.2, disarm: true }, markers: [{ kind: 'pad', at: LAUNCH, size: [3.2, 0, 3.2] }] },
     ],
     two: [{ m: 'touch', max: 2 }, { m: 'pad', max: 1.3 }], three: [{ m: 'touch', max: 1.2 }, { m: 'pad', max: 0.8 }, { m: 'resets', max: 0 }],
+  },
+  {
+    // Escuela FPV: the first turns, with a drone that still levels itself. The step before 'coordinated-turn', which is flown in Acro.
+    id: 'turning', category: 'basics', minutes: 5, level: 1, mode: 1, gameplay: easy, after: ['landing'],
+    title: L('Turning', 'Viraj'),
+    blurb: L('Both sticks at once: lean into the turn and bring the nose around.', "İki stick birlikte: viraja yat ve burnu çevir."),
+    brief: L('Four things together. Right stick: a little forward to keep moving, and to the side of the turn to lean. Left stick: the same side to bring the nose around, and a touch more throttle so that you do not sink. Let go of the right stick and the drone levels itself.', 'Dört şey bir arada. Sağ stick: ilerlemek için biraz ileri, yatmak için viraj yönüne. Sol stick: burnu çevirmek için aynı yöne ve çökmemek için biraz daha gaz. Sağ sticki bırakınca drone kendini düzeltir.'),
+    start: { at: [CIRCLE.at[0], 3, CIRCLE.at[2] + 14], heading: 270, air: true },
+    steps: [
+      { id: 'right', title: L('Turn right', 'Sağa dön'), text: L('One lap to the right along the line. Both sticks to the right, the right one also a little forward.', 'Çizgi boyunca sağa bir tur. İki stick de sağa, sağdaki biraz da ileri.'), focus: L('Lean first, then turn the nose.', 'Önce yat, sonra burnu çevir.'), sticks: ANIM.turnAngle, goal: { type: 'path', path: lap(1), radius: 4.5, speed: [1.5, 9] }, markers: [{ kind: 'path', path: lap(1) }], demo: [{ do: 'fly', path: lap(1.05), speed: 5 }, { do: 'level', s: 1 }] },
+      { id: 'left', title: L('Turn left', 'Sola dön'), text: L('The same to the left. Most pilots have a weak side, find yours.', 'Aynısı sola. Çoğu pilotun zayıf bir tarafı vardır, seninkini bul.'), start: { at: [CIRCLE.at[0], 3, CIRCLE.at[2] + 14], heading: 90, air: true }, sticks: ANIM.turnAngleLeft, goal: { type: 'path', path: lap(-1), radius: 4.5, speed: [1.5, 9] }, markers: [{ kind: 'path', path: lap(-1) }], demo: [{ do: 'fly', path: lap(-1.05), speed: 5 }, { do: 'level', s: 1 }] },
+      { id: 'faster', title: L('Turn faster', 'Daha hızlı dön'), text: L('To the right again, with more speed: lean more and add throttle as you lean.', 'Yine sağa, daha hızlı: daha çok yat ve yatarken gaz ekle.'), focus: L('More lean needs more throttle.', 'Daha çok yatış daha çok gaz ister.'), start: { at: [CIRCLE.at[0], 3, CIRCLE.at[2] + 14], heading: 270, air: true }, sticks: ANIM.turnAngle, goal: { type: 'path', path: lap(1), radius: 4.5, speed: [3.5, 12] }, markers: [{ kind: 'path', path: lap(1) }], demo: [{ do: 'fly', path: lap(1.05), speed: 7 }, { do: 'level', s: 1 }] },
+    ],
+    two: [{ m: 'path_error', max: 2.4 }, { m: 'accuracy', min: 60 }], three: [{ m: 'path_error', max: 1.3 }, { m: 'accuracy', min: 85 }, { m: 'resets', max: 0 }],
   },
   {
     id: 'hover-acro', category: 'basics', minutes: 6, level: 2, mode: 0, gameplay: easy, after: ['hover-angle'],

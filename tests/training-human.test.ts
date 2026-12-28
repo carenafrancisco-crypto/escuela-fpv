@@ -21,7 +21,7 @@ const fly = (id: string, skill: keyof typeof SKILLS, seed: number, habit?: Habit
 };
 
 describe('people can pass', () => {
-  for (const id of ['first-arm', 'throttle-control', 'hover-angle', 'first-moves', 'landing', 'hover-acro', 'turn-in-place', 'square', 'slow-circle', 'cruise', 'braking', 'coordinated-turn', 'roll', 'flip'])
+  for (const id of ['first-arm', 'throttle-control', 'hover-angle', 'first-moves', 'landing', 'turning', 'hover-acro', 'turn-in-place', 'square', 'slow-circle', 'cruise', 'braking', 'coordinated-turn', 'roll', 'flip'])
     it(`${id}: on the first evening, and well after a few hours`, () => {
       expect([11, 18, 25].map((s) => fly(id, 'first', s).stars).filter(Boolean).length, 'first evening').toBeGreaterThanOrEqual(2);
       expect(Math.max(...[11, 18, 25].map((s) => fly(id, 'hours', s).stars)), 'after a few hours').toBeGreaterThanOrEqual(2);

@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>AIRMODE</title>
-  <meta name="description" content="Free and open source FPV drone simulator with real flight physics, Betaflight tuning, lessons and a map designer. Runs in the browser." />
+  <title>Escuela FPV</title>
+  <meta name="description" content="Escuela para aprender a volar drones FPV, en castellano. Versión modificada de AIRMODE, software libre." />
   <meta name="theme-color" content="#11171a" />
   <meta name="color-scheme" content="dark" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta property="og:title" content="AIRMODE" />
-  <meta property="og:description" content="Free and open source FPV drone simulator. Runs in the browser." />
+  <meta property="og:title" content="Escuela FPV" />
+  <meta property="og:description" content="Aprendé a volar drones FPV en castellano." />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="icon" href="./icons/favicon-48.png" sizes="48x48" type="image/png" />
   <link rel="apple-touch-icon" href="./icons/apple-touch.png" />
@@ -31,15 +31,15 @@
 <body>
   <canvas id="scene"></canvas>
   <canvas id="osd" hidden></canvas>
-  <div id="ui"><div id="splash"><svg viewBox="-14 -1 757 102" role="img" aria-label="AIRMODE" fill="currentColor"><mask id="am-cut-0" maskUnits="userSpaceOnUse" x="-20" y="-5" width="160" height="110"><path d="M-20 -5h160v110h-160z" fill="#fff"/><path d="M-45.0 76.2 145.0 28.9 145.0 58.8 -45.0 106.1Z"/></mask><path d="M0 100 40 0H74L114 100H85L57 34 29 100Z" mask="url(#am-cut-0)"/><path transform="translate(127)" d="M0 0H25V100H0Z" fill-rule="evenodd"/><path transform="translate(163)" d="M0 0H64C85 0 96 12 96 32 96 48 88 59 74 63L99 100H69L48 66H25V100H0ZM25 21V45H60C67 45 70 40 70 33 70 25 67 21 60 21Z" fill-rule="evenodd"/><path transform="translate(273)" d="M0 100V0H35L62 55 89 0H124V100H99V37L72 91H52L25 37V100Z" fill-rule="evenodd"/><path transform="translate(408)" d="M48 0H66C98 0 114 18 114 50 114 82 98 100 66 100H48C16 100 0 82 0 50 0 18 16 0 48 0ZM51 22C33 22 26 31 26 50 26 69 33 78 51 78H63C81 78 88 69 88 50 88 31 81 22 63 22Z" fill-rule="evenodd"/><path transform="translate(533)" d="M0 0H57C91 0 108 18 108 50 108 82 91 100 57 100H0ZM25 22V78H55C74 78 82 69 82 50 82 31 74 22 55 22Z" fill-rule="evenodd"/><path transform="translate(652)" d="M0 0H88V21H25V39H83V60H25V79H90V100H0Z" fill-rule="evenodd"/><path d="M-13.0 75.5 113.0 44.1 113.0 59.5 -13.0 90.9Z" fill="#ffc629"/></svg></div></div>
-  <noscript>AIRMODE needs JavaScript. AIRMODE için JavaScript gerekiyor.</noscript>
+  <div id="ui"><div id="splash"><svg viewBox="0 0 757 102" role="img" aria-label="Escuela FPV" fill="currentColor"><text x="0" y="84" font-family="system-ui, sans-serif" font-weight="800" font-size="104" textLength="750" lengthAdjust="spacingAndGlyphs">Escuela <tspan fill="#ffc629">FPV</tspan></text></svg></div></div>
+  <noscript>El juego necesita JavaScript.</noscript>
   <script>
     // When the program does not arrive, or the browser is too old to read it, the start screen has to say so.
     addEventListener('error', function (e) {
       var s = document.getElementById('splash'), p;
       if (!s || s.querySelector('p') || !(e.message || (e.target && e.target.tagName === 'SCRIPT'))) return;
       p = s.appendChild(document.createElement('p'));
-      p.textContent = /^tr/i.test(navigator.language) ? 'AIRMODE açılamadı. Bağlantını kontrol edip sayfayı yenile. Olmazsa güncel bir Chrome, Edge, Firefox ya da Safari gerekiyor.' : 'AIRMODE could not be opened. Check your connection and load the page again. If that does not help, it needs a current Chrome, Edge, Firefox or Safari.';
+      p.textContent = 'No se pudo abrir el juego. Revisá la conexión y volvé a cargar. Si sigue igual, hace falta un Chrome, Edge, Firefox o Safari actualizado.';
     }, true);
   </script>
   <script type="module" src="./src/main.ts"></script>

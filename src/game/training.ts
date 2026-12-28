@@ -12,7 +12,9 @@ import { LessonMarkers } from './lesson-markers';
 import { LessonCues } from './lessons/cues';
 import { crossGate, GatesGoal, type Gauge } from './lessons/goals';
 import { flyLesson, GHOST_STRIDE, sampleGhost, type StepGhost } from './lessons/ghost';
-import { lessonById, lessonHud, LESSONS, LessonRunner, nextLesson, type LessonHost, type LessonHud } from './lessons/index';
+import { lessonById, lessonHud, LESSONS, LessonRunner, type LessonHost, type LessonHud } from './lessons/index';
+import { nextOf } from './lessons/order';
+import { inSchool } from './lessons/school';
 import type { GateSpec, LessonDef } from './lessons/types';
 import type { LinePath } from './line';
 import type { ExtensionFactory, Guest, Session, SessionExtension } from './session';
@@ -229,7 +231,7 @@ export class Training implements SessionExtension {
     const { s, def } = this;
     const r = this.runner.result;
     if (!r) return;
-    const next = nextLesson(progress.value, def.id);
+    const next = nextOf(inSchool(LESSONS), progress.value, def.id);
     const other = next && next.id !== def.id ? next : undefined;
     const lessonNote: L10n | undefined = r.tips[0] ?? (r.stars === 3 ? undefined : def.brief);
     s.finish({

@@ -1,3 +1,13 @@
+# Escuela FPV
+
+Escuela en castellano rioplatense para aprender a volar drones FPV, desde el celular o la compu.
+
+**Es una versión modificada de [AIRMODE](https://github.com/Batushn/airmode)**, de Batushn y colaboradores. No es el proyecto oficial. Modificada desde el 27/12/2026: textos en castellano (`src/core/es.ts`), menú corto, curso inicial (`src/game/lessons/school.ts`) y la lección "Doblar" en modo estable. Licencia: [GPL-3.0-or-later](LICENSE), igual que el original. Sin garantía.
+
+El texto que sigue es el del proyecto original.
+
+---
+
 <h1 align="center">AIRMODE</h1>
 
 <p align="center">

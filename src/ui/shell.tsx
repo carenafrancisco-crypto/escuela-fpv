@@ -3,6 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { L, t } from '../core/i18n';
 import { back, go, type Screen as ScreenId } from '../core/store';
+import { schoolOnly } from '../game/lessons/school';
 import type { L10n } from '../core/types';
 import { IconButton, inputDevice, KeyHint, clickSound, hoverSound, onBack, goBack } from './kit';
 
@@ -40,7 +41,7 @@ export function Screen({ section, title, actions, children, scrim = 'full', onBa
         <IconButton icon="back" label={t(L('Back', 'Geri'))} size="m" variant="solid" sound="none" onClick={goBack} />
         <h1 class="t-title">{typeof text === 'string' ? text : t(text)}</h1>
         {section && <nav class="screen-nav" aria-label={t(L('Sections', 'Bölümler'))}>
-          {SECTIONS.filter((s) => s.id !== section).map((s) => <button key={s.id} type="button" onPointerEnter={hoverSound} onClick={() => { clickSound(); go(s.id); }}>{t(s.label)}</button>)}
+          {SECTIONS.filter((s) => s.id !== section && (!schoolOnly() || s.id === 'train' || s.id === 'settings')).map((s) => <button key={s.id} type="button" onPointerEnter={hoverSound} onClick={() => { clickSound(); go(s.id); }}>{t(s.label)}</button>)}
         </nav>}
         {actions && <div class="screen-actions">{actions}</div>}
       </header>
