@@ -78,7 +78,7 @@ function LessonCard({ lesson: l }: { lesson: LessonMeta }) {
       {before.length > 0 && <p class="t-small train-before">{t(L('Easier after: {l}', 'Önce şunu yaparsan kolaylaşır: {l}'), { l: before.map((b) => t(b.title)).join(', ') })}</p>}
       <Toggle label={t(L('Use the lesson’s drone', 'Dersin drone’unu kullan'))} value={!own} onChange={(v) => setSetting('gameplay', { lesson_drone: v })} hint={drone ? t(L('You will fly {d}.', '{d} ile uçacaksın.'), { d: drone.name }) : undefined} />
       {!mapInfo(l.map) && <p class="t-small train-before">{t(L('The map of this lesson is not in this version.', 'Bu dersin haritası bu sürümde yok.'))}</p>}
-      <Button variant="primary" size="l" icon="fly" block disabled={!mapInfo(l.map)} onClick={() => startLesson(l)}>{t(have ? L('Fly again', 'Tekrar uç') : L('Start lesson', 'Derse başla'))}</Button>
+      <Button class="train-go" variant="primary" size="l" icon="fly" block disabled={!mapInfo(l.map)} onClick={() => startLesson(l)}>{t(have ? L('Fly again', 'Tekrar uç') : L('Start lesson', 'Derse başla'))}</Button>
     </section>
   );
 }

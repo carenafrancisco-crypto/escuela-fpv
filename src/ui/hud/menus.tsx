@@ -224,8 +224,8 @@ export function TouchButtons() {
   return (
     <div class="touch-buttons">
       <IconButton icon="pause" variant="solid" size="l" label={t(L('Pause', 'Duraklat'))} onClick={() => app.input.trigger('pause')} />
-      <Button size="l" variant={armed ? 'plate' : 'primary'} aria-pressed={armed} onClick={() => app.input.trigger('arm_toggle')}>{armed ? 'Disarm' : 'Arm'}</Button>
-      {over && <Button size="l" variant="plate" onClick={() => app.input.trigger('turtle')}>Turtle</Button>}
+      <Button size="l" variant={armed ? 'plate' : 'primary'} aria-pressed={armed} onClick={() => app.input.trigger('arm_toggle')}>{t(armed ? L('Disarm', 'Disarm') : L('Arm', 'Arm'))}</Button>
+      {over && <Button size="l" variant="plate" onClick={() => app.input.trigger('turtle')}>{t(L('Turn it over', 'Turtle'))}</Button>}
       <IconButton icon="reset" variant="solid" size="l" label={t(L('Start over', 'Baştan başla'))} onClick={() => app.input.trigger('reset')} />
       <IconButton icon="camera" variant="solid" size="l" label={t(L('Change camera', 'Kamera değiştir'))} onClick={() => app.input.trigger('camera')} />
     </div>

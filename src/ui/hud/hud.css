@@ -71,6 +71,8 @@
 
   .lesson-touch { left: 50%; top: max(.5rem, env(safe-area-inset-top)); transform: translateX(-50%); width: min(23rem, 35vw); max-height: 62%; overflow: auto; padding: 0 .875rem .75rem; gap: .375rem; font-size: var(--fs-s); }
   .lesson-touch .lesson-steps { margin: 0 -.875rem .25rem; } .lesson-touch h2 { font-size: var(--fs-l); } .lesson-touch .lesson-focus, .lesson-touch:not([data-wait]) :is(.lesson-sticks:not(.lesson-demo), .lesson-legend) { display: none; } .lesson-touch[data-wait] { max-height: 94%; } .lesson-touch[data-wait] .lesson-sticks { height: 4.5rem; } .lesson-touch .lesson-demo { height: 5rem; } .lesson-touch ul { padding-top: .375rem; }
+  /* On low screens the card scrolls: its buttons stay in sight. */
+  .lesson footer { position: sticky; bottom: 0; padding-block: .375rem; background: rgb(28 35 39); }
   .lesson-touch[data-brief] > :is(p:not(.lesson-tip), footer) { display: none; }
 
   .free-hud { display: grid; justify-items: center; gap: .25rem; min-width: 12rem; padding: .25rem 1.25rem .5rem; background: rgb(17 23 26 / .88); border-radius: var(--r-control); } .free-score { font-size: 2.625rem; font-stretch: 115%; font-weight: 780; letter-spacing: -.02em; line-height: 1.1; }

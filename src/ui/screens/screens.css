@@ -221,6 +221,7 @@
   .route .on .k-stars { color: #98a3a7; } .route .on .k-stars .on { color: var(--ink); }
   .train-card { align-self: start; max-height: 100%; overflow: auto; display: grid; gap: 1rem; padding: 1.5rem; background: var(--panel); border-radius: var(--r-panel); }
   .train-card h2 { font-size: var(--fs-2xl); }
+  .train-go { position: sticky; bottom: 0; }
   .star-goals { display: grid; gap: .5rem; padding: .875rem 0; border-block: 1px solid var(--line); font-size: var(--fs-s); line-height: 1.35; }
   .star-goals li { display: grid; grid-template-columns: 3.5rem 1fr; gap: .75rem; color: var(--g6); }
   .star-goals li.done { color: #fff; font-weight: 600; }
