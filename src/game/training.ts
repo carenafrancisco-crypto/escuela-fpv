@@ -14,6 +14,7 @@ import { crossGate, GatesGoal, type Gauge } from './lessons/goals';
 import { flyLesson, GHOST_STRIDE, sampleGhost, type StepGhost } from './lessons/ghost';
 import { lessonById, lessonHud, LESSONS, LessonRunner, type LessonHost, type LessonHud } from './lessons/index';
 import { nextOf } from './lessons/order';
+import { forDigital } from './lessons/digital';
 import { inSchool } from './lessons/school';
 import type { GateSpec, LessonDef } from './lessons/types';
 import type { LinePath } from './line';
@@ -98,7 +99,7 @@ export class Training implements SessionExtension {
     };
     const tip = h.level === 'fail' && h.message ? (h.tip ? { en: `${h.message.en}. ${h.tip.en}`, tr: `${h.message.tr}. ${h.tip.tr}` } : h.message) : h.message && h.phase !== 'praise' ? h.message : h.tip;
     return {
-      id: h.id, title: h.title, step: h.step, steps: h.steps, stepTitle: h.stepTitle, text: inUnits(h.text), focus: h.focus, goals: reading ? [] : goals, progress: h.progress, anim: h.sticks,
+      id: h.id, title: h.title, step: h.step, steps: h.steps, stepTitle: h.stepTitle, text: inUnits(this.s.deps.input.activeDevice.peek().device?.digital ? forDigital(h.text) : h.text), focus: h.focus, goals: reading ? [] : goals, progress: h.progress, anim: h.sticks,
       waiting: h.confirm, angle: runner.mode === 1, tip: tip && inUnits(tip), last: h.last && inUnits(h.last), attempt: h.attempt, eased: h.assist > 0, timeLeft: h.timeLeft, ...(QUICK.includes(runner.step?.goal.type) ? { slow: this.s.pace < 1, slowmo: this.slowmo } : {}),
       next: h.confirm ? this.next : undefined, skip: h.phase === 'fly' || h.phase === 'fail' || h.phase === 'ready' ? this.skip : undefined, demo: this.hasDemo ? this.demo : undefined,
     };

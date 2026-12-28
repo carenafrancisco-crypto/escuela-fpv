@@ -2,6 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { spanish } from '../src/core/es';
 import { L, lang, t } from '../src/core/i18n';
+import { TAPS } from '../src/game/lessons/digital';
 import { FAILS, VIOLATIONS } from '../src/game/lessons/goals';
 import { CHAPTERS, LESSONS, lessonById } from '../src/game/lessons/index';
 import { inSchool, SCHOOL } from '../src/game/lessons/school';
@@ -20,6 +21,11 @@ describe('castellano', () => {
     const all = [...texts(SCHOOL.map(lessonById)), ...texts(school.map((l) => l.stars)), ...texts(CHAPTERS.filter((c) => school.some((l) => l.category === c.id)))];
     expect(all.length).toBeGreaterThan(50);
     expect(all.filter((s) => spanish(s) === null)).toEqual([]);
+  });
+  it('has every step for on-off sticks, and each of them belongs to a lesson', () => {
+    const used = texts(SCHOOL.map(lessonById));
+    expect(Object.keys(TAPS).filter((k) => !used.includes(k))).toEqual([]);
+    expect(texts(TAPS).filter((s) => spanish(s) === null)).toEqual([]);
   });
   it('covers what can go wrong on the way', () => { expect([...texts(FAILS), ...texts(VIOLATIONS), ...texts(FAIL_TIPS)].filter((s) => spanish(s) === null)).toEqual([]); });
   it('finds texts that the program puts together', () => {

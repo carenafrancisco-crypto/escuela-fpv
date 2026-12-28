@@ -188,7 +188,8 @@ function StickLegend({ anim, l }: { anim: StickAnim; l: LessonView }) {
   // A key is not a stick: what the throttle does when it is released has to be known before the start, not in the air
   const gas = keyboard && (l.angle ? !anim.focus || anim.focus.includes('throttle') : l.waiting) ? AXES.throttle.keys.map(keyOf).filter((k): k is string => !!k) : null;
   const full = keyboard && anim.keys.some((k) => Math.max(Math.abs(k.roll ?? 0), Math.abs(k.pitch ?? 0), Math.abs(k.yaw ?? 0)) >= .8);
-  return <div class="lesson-legend">{[[order[1], order[0]], [order[3], order[2]]].map((pair, i) => <div key={i}>{pair.map((a) => row(a as keyof Sticks))}</div>)}{full && <p><kbd>Shift</kbd>{t(L('held down gives full stick', 'basılıyken stick sonuna kadar gider'))}</p>}{gas && <p>{gas.map((k) => <kbd key={k}>{k}</kbd>)}{t(l.angle ? L('let go: the throttle returns to hover', 'bırakınca gaz hover noktasına döner') : L('in short taps: the throttle stays where you let go', 'kısa kısa: gaz bıraktığın yerde kalır'))}</p>}</div>;
+  const digital = !!app.input.activeDevice.value.device?.digital;
+  return <div class="lesson-legend">{[[order[1], order[0]], [order[3], order[2]]].map((pair, i) => <div key={i}>{pair.map((a) => row(a as keyof Sticks))}</div>)}{digital && <p>{t(L('Short tap: a little. Held: more. Let go: back to the middle.', 'Kısa dokunuş: az. Basılı tut: çok. Bırak: ortaya döner.'))}{l.angle && <> {t(L('Let go of the left stick: the drone keeps its height.', 'Sol stick’i bırak: drone yüksekliğini korur.'))}</>}</p>}{full && <p><kbd>Shift</kbd>{t(L('held down gives full stick', 'basılıyken stick sonuna kadar gider'))}</p>}{gas && <p>{gas.map((k) => <kbd key={k}>{k}</kbd>)}{t(l.angle ? L('let go: the throttle returns to hover', 'bırakınca gaz hover noktasına döner') : L('in short taps: the throttle stays where you let go', 'kısa kısa: gaz bıraktığın yerde kalır'))}</p>}</div>;
 }
 
 export function LessonPanel() {
