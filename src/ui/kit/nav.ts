@@ -1,4 +1,5 @@
 // Focus handling for keyboard arrows, gamepads and radios. One poll loop for the whole interface, asleep while nothing is connected.
+import { isTwin } from '../../input/index';
 import { signal } from '@preact/signals';
 import { app } from '../../core/app';
 import { bus } from '../../core/events';
@@ -109,6 +110,13 @@ let held: string | null = null, repeatAt = 0, seen = new Map<number, boolean[]>(
 let settle = false;
 
 function readPad(p: Gamepad, press: (i: number) => boolean): { cmd: string | null } {
+  if (isTwin(p)) {
+    // The first four buttons are the right stick here: the left stick moves, the shoulder buttons and START choose, SELECT goes back.
+    const x = p.axes[0] ?? 0, y = p.axes[1] ?? 0;
+    if ([5, 6, 7, 9].some(press)) activate();
+    if (press(8)) goBack();
+    return { cmd: y < -.6 ? 'up' : y > .6 ? 'down' : x < -.6 ? 'left' : x > .6 ? 'right' : null };
+  }
   if (padKind(p) === 'gamepad') {
     const x = p.axes[0] ?? 0, y = p.axes[1] ?? 0, down = (i: number) => p.buttons[i]?.pressed ?? false;
     if (press(0)) activate();

@@ -97,7 +97,7 @@ describe.skipIf(!hasSim)('keyboard', () => {
     expect(r.finished, r.fails.join(', ')).toBe(true);
     expect(r.runner.metrics.get('touch')).toBeLessThan(2.2);
   }, 120_000);
-  for (const [id, skill] of [['throttle-control', 'first'], ['hover-angle', 'first'], ['turn-in-place', 'first'], ['landing', 'hours']] as const) it(`steers through ${id}, skill: ${skill}`, async () => {
+  for (const [id, skill] of [['throttle-control', 'first'], ['hover-angle', 'first'], ['turn-in-place', 'first'], ['landing', 'hours'], ['turning', 'first'], ['coordinated-turn', 'hours']] as const) it(`steers through ${id}, skill: ${skill}`, async () => {
     const r = await steer(id, skill, 2);
     expect(r.finished, `${r.runner.step?.id}: ${r.fails.join(', ')}`).toBe(true);
   }, 120_000);

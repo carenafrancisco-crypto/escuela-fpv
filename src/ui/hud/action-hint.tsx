@@ -4,6 +4,7 @@ import { app } from '../../core/app';
 import { L, t } from '../../core/i18n';
 import { settings } from '../../core/store';
 import type { InputAction, L10n } from '../../core/types';
+import { isTwin } from '../../input/index';
 import { hud } from '../hud-state';
 import { KeyHint } from '../kit';
 import { keyName, type SwitchCommand } from '../lib/commands';
@@ -14,11 +15,12 @@ function actionKey(action: InputAction | 'turtle' | 'launch'): { name: string; p
   if ((src === 'radio' || src === 'gamepad') && dev) {
     // Radios arm with a switch that stays, pads with a button that toggles.
     const all = dev.profile.switches, b = (action === 'arm_toggle' ? all.arm : undefined) ?? all[action as SwitchCommand];
-    if (b) return { name: b.kind === 'button' ? padButton(b.index, src === 'gamepad') : `CH${b.index + 1}`, pad: true };
+    if (b) return { name: b.kind === 'button' ? isTwin(dev) ? TWIN[b.index] ?? padButton(b.index, false) : padButton(b.index, src === 'gamepad') : `CH${b.index + 1}`, pad: true };
   }
   const code = Object.entries(settings.value.controls.keyboard).find(([, c]) => c === action)?.[0];
   return code ? { name: t(keyName(code)), pad: false } : null;
 }
+const TWIN: Record<number, string> = { 4: 'L1', 8: 'SELECT', 9: 'START' };
 const STANDARD = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L3', 'R3', '↑', '↓', '←', '→'];
 const padButton = (i: number, pad: boolean) => (pad && STANDARD[i]) || t(L('Button {n}', 'Düğme {n}'), { n: i + 1 });
 

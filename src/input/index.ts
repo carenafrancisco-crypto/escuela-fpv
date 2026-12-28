@@ -12,13 +12,13 @@ import { paused, route, setSetting } from '../core/store';
 import type { ControllerProfile, ControlSettings, InputAction, InputFrame, L10n, SwitchBinding } from '../core/types';
 import { clamp, readAxis, stickValue, switchOn, throttleValue, THROTTLE_LOW, type GamepadLike } from './axis';
 import { CalibrationWizard, SwitchWatcher, type Calibration } from './calibration';
-import { defaultProfile, describe, parseId, type DeviceInfo } from './devices';
-import { KeySticks, MouseStick, STICK_COMMANDS, type ThrottleAssist } from './keyboard';
+import { betweenStops, defaultProfile, describe, digitalSticks, parseId, type DeviceInfo } from './devices';
+import { KeySticks, MouseStick, STICK_COMMANDS, type StickCommand, type ThrottleAssist } from './keyboard';
 import { TouchSticks } from './touch';
 
 export { BUTTON_AXIS, deflection, expo, stickValue, throttleValue, type GamepadLike } from './axis';
 export { CALIBRATION_STEPS, type Calibration, type CalibrationState, type CalibrationStep, type CalibrationAxis, type StickAxis } from './calibration';
-export { defaultProfile, deviceType, parseId, withThrottleOn, type DeviceInfo, type ThrottleLayout } from './devices';
+export { defaultProfile, deviceType, isTwin, parseId, withThrottleOn, type DeviceInfo, type ThrottleLayout } from './devices';
 export { STICK_COMMANDS, type StickCommand } from './keyboard';
 export { STICK_MODES, TouchSticks, type GimbalState } from './touch';
 
@@ -67,6 +67,7 @@ const browserEnv = (): InputEnv => ({
 
 /** Phones and tablets: before the first touch nobody should read about keys. */
 const COARSE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+const ANALOG_SAMPLES = 5;
 const MODES = 3; // acro, angle, horizon: what the mode key cycles through
 const DEBOUNCE_MS = 40;
 /** A stick has to move this far before its device takes over. Noise and drift stay below. */
@@ -93,6 +94,8 @@ interface Pad {
   /** An arm switch was seen moving, so it exists and rules. */
   armSeen: boolean;
   wizard: CalibrationWizard | null;
+  /** Samples between the stops: enough of them prove that the sticks are proportional. */
+  between: number;
 }
 
 export class Input {
@@ -130,6 +133,8 @@ export class Input {
   private readonly mouse = new MouseStick();
   private readonly down = new Set<string>();
   private readonly commands = new Set<string>();
+  /** Keys and digital sticks together. */
+  private readonly pushed = new Set<string>();
   private fullStick = false;
   private keyTime = -1e9;
   private touchTime = -1e9;
@@ -210,6 +215,11 @@ export class Input {
   preview(key?: string): { roll: number; pitch: number; yaw: number; throttle: number } | null {
     const p = this.find(key);
     if (!p) return null;
+    if (p.info.digital) {
+      const on = new Set<string>(), dir = (plus: StickCommand, minus: StickCommand): number => (on.has(plus) ? 1 : 0) - (on.has(minus) ? 1 : 0);
+      digitalSticks(p.gp, on);
+      return { roll: dir('roll_right', 'roll_left'), pitch: dir('pitch_forward', 'pitch_back'), yaw: dir('yaw_right', 'yaw_left'), throttle: 0.5 + dir('throttle_up', 'throttle_down') / 2 };
+    }
     const trial = p.wizard?.state.value;
     const a = (trial?.step === 'check' ? trial.profile : p.info.profile).axes;
     return {
@@ -340,12 +350,15 @@ export class Input {
     this.armHold = Math.max(0, this.armHold - dt);
     this.flip = Math.max(0, this.flip - dt);
 
-    this.keys.update(dt, this.commands, this.c.keyboard_rate, this.fullStick, this.hoverThrottle * (this.assist === 'air' || this.assist === 'low' ? this.lean : 1), this.assist, this.climb);
+    this.pushed.clear();
+    for (const c of this.commands) this.pushed.add(c);
+    if (this.current?.info.digital && flying) digitalSticks(this.current.gp, this.pushed);
+    this.keys.update(dt, this.pushed, this.c.keyboard_rate, this.fullStick, this.hoverThrottle * (this.assist === 'air' || this.assist === 'low' ? this.lean : 1), this.assist, this.climb);
     this.mouse.update(dt);
     let hoverMode = false;
     let armSwitch: boolean | null = null;
     const p = this.current;
-    if (p) {
+    if (p && !p.info.digital) {
       const a = p.info.profile.axes;
       f.roll = stickValue(readAxis(p.gp, a.roll.index), a.roll);
       f.pitch = stickValue(readAxis(p.gp, a.pitch.index), a.pitch);
@@ -549,7 +562,7 @@ export class Input {
       let p = this.pads.get(gp.index);
       if (!p || p.info.id !== gp.id) {
         const mark = Array.from(gp.axes);
-        p = { info: describe(gp, gp.id, this.stored(gp.id)), gp, mark, active: 0, stamp: gp.timestamp, switches: new Map(), guess: true, armSeen: false, wizard: null };
+        p = { info: describe(gp, gp.id, this.stored(gp.id)), gp, mark, active: 0, stamp: gp.timestamp, switches: new Map(), guess: true, armSeen: false, wizard: null, between: 0 };
         this.pads.set(gp.index, p);
         changed = true;
         if (this._lost.value?.id === gp.id) { this._lost.value = null; p.active = now; }
@@ -562,6 +575,7 @@ export class Input {
           this.stats.deviceHz += (1000 / dt - this.stats.deviceHz) * 0.05;
         }
         p.stamp = gp.timestamp;
+        if (p.info.digital && betweenStops(gp) && ++p.between === ANALOG_SAMPLES) { p.info = describe(gp, p.info.key, this.stored(gp.id), true); changed = true; }
       }
       let moved = false;
       for (let a = 0; a < gp.axes.length; a++) if (Math.abs(gp.axes[a] - (p.mark[a] ?? 0)) > TAKEOVER) { moved = true; break; }
@@ -570,7 +584,7 @@ export class Input {
         for (let a = 0; a < gp.axes.length; a++) p.mark[a] = gp.axes[a];
         p.active = now;
         // The first movement brings the real rest position of all channels: look again which one is the throttle.
-        if (p.guess && !p.info.calibrated && !this.armed) { p.guess = false; p.info = describe(gp, p.info.key, undefined); p.switches.clear(); changed = true; }
+        if (p.guess && !p.info.calibrated && !this.armed) { p.guess = false; p.info = describe(gp, p.info.key, undefined, p.between >= ANALOG_SAMPLES); p.switches.clear(); changed = true; }
       }
     }
     for (const [i, p] of this.pads) {
@@ -596,7 +610,7 @@ export class Input {
     return same && { ...same, id };
   }
   private refresh(): void {
-    for (const p of this.pads.values()) { p.info = describe(p.gp, p.info.key, this.stored(p.info.id)); p.switches.clear(); }
+    for (const p of this.pads.values()) { p.info = describe(p.gp, p.info.key, this.stored(p.info.id), p.between >= ANALOG_SAMPLES); p.switches.clear(); }
     this.publish();
   }
   private publish(): void {

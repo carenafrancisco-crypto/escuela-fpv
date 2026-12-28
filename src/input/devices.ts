@@ -1,6 +1,7 @@
 // Recognises controllers and proposes a mapping for the ones that were never calibrated.
 import type { AxisBinding, ControllerProfile } from '../core/types';
 import { BUTTON_AXIS, type GamepadLike } from './axis';
+import type { StickCommand } from './keyboard';
 
 export interface DeviceInfo {
   /** Stable while connected: the Gamepad.id, with `#2` etc. when the same model is plugged in twice. */
@@ -16,6 +17,8 @@ export interface DeviceInfo {
   buttons: number;
   /** A stored profile exists. Otherwise the mapping is a guess and the UI should offer the calibration. */
   calibrated: boolean;
+  /** The sticks only know on and off: they fly like keys, with the same ramps and the same help for the throttle. */
+  digital: boolean;
   profile: ControllerProfile;
 }
 
@@ -42,7 +45,22 @@ const RADIO_NAMES = /opentx|edgetx|ethos|expresslrs|\belrs\b|crsf|crossfire|tara
 const PAD_VENDORS = new Set(['045e', '054c', '057e', '2dc8', '046d', '0e6f', '20d6', '24c6', '1532', '0f0d', '28de', '18d1', '0955', '1949', '3537']);
 const PAD_NAMES = /x-?box|xinput|dual ?(sense|shock)|wireless controller|game ?pad|joy-?con|pro controller|8bitdo/i;
 
+/** "Twin USB" receiver for two pads. Until the ANALOG button of the pad is on, the left stick jumps between -1, 0 and 1 and the right one arrives as buttons 0 to 3. */
+const TWIN_USB = '0810:0001';
+export const isTwin = (gp: Pick<GamepadLike, 'id'>): boolean => { const { vendor, product } = parseId(gp.id); return `${vendor}:${product}` === TWIN_USB; };
+/** Raw axis of a stick direction and its sign, and the button that means the same. */
+const TWIN_STICKS: [StickCommand, number, number, number?][] = [
+  ['throttle_up', 1, -1], ['throttle_down', 1, 1], ['yaw_left', 0, -1], ['yaw_right', 0, 1],
+  ['pitch_forward', 2, -1, 0], ['pitch_back', 2, 1, 2], ['roll_left', 5, -1, 3], ['roll_right', 5, 1, 1],
+];
+export function digitalSticks(gp: GamepadLike, into: Set<string>): void {
+  for (const [command, axis, sign, button] of TWIN_STICKS) if ((gp.axes[axis] ?? 0) * sign > 0.5 || (button !== undefined && gp.buttons[button]?.pressed)) into.add(command);
+}
+/** A position between the stops: only proportional sticks have one. */
+export const betweenStops = (gp: GamepadLike): boolean => [0, 1, 2, 5].some((i) => { const v = Math.abs(gp.axes[i] ?? 0); return v > 0.12 && v < 0.88; });
+
 export function deviceType(gp: GamepadLike): 'radio' | 'gamepad' {
+  if (isTwin(gp)) return 'gamepad';
   const { name, vendor, product } = parseId(gp.id);
   if (RADIO_IDS.has(`${vendor}:${product}`) || RADIO_VENDORS.has(vendor) || RADIO_NAMES.test(name)) return 'radio';
   if (gp.mapping === 'standard' || PAD_VENDORS.has(vendor) || PAD_NAMES.test(name)) return 'gamepad';
@@ -80,6 +98,14 @@ export function defaultProfile(gp: GamepadLike, type = deviceType(gp)): Controll
       switches: gp.axes.length > 4 ? { arm: { kind: 'axis', index: 4, range: [0.3, 1.1] } } : {},
     };
   }
+  if (isTwin(gp)) {
+    const stick = { deadband: 0.07, expo: 0.35 };
+    return {
+      id: gp.id, name, type,
+      axes: { roll: axis(5, false, stick), pitch: axis(2, true, stick), yaw: axis(0, false, stick), throttle: { ...axis(1, true, { deadband: 0.07, expo: 0.2 }), mode: 'center_zero' } },
+      switches: { arm_toggle: { kind: 'button', index: 9 }, reset: { kind: 'button', index: 8 }, pause: { kind: 'button', index: 4 } },
+    };
+  }
   // Without the standard mapping Linux style pads are the common case: LX LY LT RX RY RT, triggers rest at -1.
   const raw = gp.mapping !== 'standard' && gp.axes.length >= 6 && gp.axes[2] < -0.8 && gp.axes[5] < -0.8;
   const [rx, ry] = raw ? [3, 4] : [2, 3];
@@ -108,11 +134,11 @@ export function withThrottleOn(p: ControllerProfile, layout: ThrottleLayout): Co
   return { ...p, axes: { ...p.axes, throttle } };
 }
 
-export function describe(gp: GamepadLike, key: string, stored: ControllerProfile | undefined): DeviceInfo {
+export function describe(gp: GamepadLike, key: string, stored: ControllerProfile | undefined, analog = false): DeviceInfo {
   const { name, vendor, product } = parseId(gp.id);
   const type = stored?.type ?? deviceType(gp);
   return {
     key, id: gp.id, index: gp.index, name: stored?.name ?? name, type, vendor, product,
-    axes: gp.axes.length, buttons: gp.buttons.length, calibrated: !!stored, profile: stored ?? defaultProfile(gp, type),
+    axes: gp.axes.length, buttons: gp.buttons.length, calibrated: !!stored, digital: isTwin(gp) && !analog, profile: stored ?? defaultProfile(gp, type),
   };
 }

@@ -51,11 +51,11 @@ function Device({ pad, pads, onPick, calibrate }: { pad?: DeviceInfo; pads: Devi
   return (
     <>
       {!pad ? <NoPad /> : (
-        <Group title={pad.name} action={<Tag color={pad.calibrated ? '--green' : '--yellow'}>{t(pad.calibrated ? L('Calibrated', 'Kalibre') : L('Guessed layout', 'Tahmini dizilim'))}</Tag>}
-          note={pad.calibrated ? undefined : t(L('The layout is a guess. Calibrate once so that every stick reaches its full range.', 'Dizilim tahmini. Her stick tam aralığına ulaşsın diye bir kez kalibre et.'))}>
+        <Group title={pad.name} action={<Tag color={pad.calibrated || pad.digital ? '--green' : '--yellow'}>{t(pad.digital ? L('Ready', 'Hazır') : pad.calibrated ? L('Calibrated', 'Kalibre') : L('Guessed layout', 'Tahmini dizilim'))}</Tag>}
+          note={pad.calibrated || pad.digital ? undefined : t(L('The layout is a guess. Calibrate once so that every stick reaches its full range.', 'Dizilim tahmini. Her stick tam aralığına ulaşsın diye bir kez kalibre et.'))}>
           {pads.length > 1 && <SegmentedControl hideLabel label={t(L('Controller', 'Kumanda'))} value={pad.key} onChange={onPick} options={pads.map((p) => ({ value: p.key, label: p.name }))} />}
           <div class="row">
-            <Button variant={pad.calibrated ? 'solid' : 'primary'} icon="controller" onClick={calibrate}>{t(pad.calibrated ? L('Calibrate again', 'Yeniden kalibre et') : L('Calibrate', 'Kalibre et'))}</Button>
+            {!pad.digital && <Button variant={pad.calibrated ? 'solid' : 'primary'} icon="controller" onClick={calibrate}>{t(pad.calibrated ? L('Calibrate again', 'Yeniden kalibre et') : L('Calibrate', 'Kalibre et'))}</Button>}
             {pad.calibrated && <Button icon="reset" onClick={() => app.input.resetProfile(pad.id)}>{t(L('Forget calibration', 'Kalibrasyonu unut'))}</Button>}
             <RateTest pad={pad} />
           </div>
@@ -67,7 +67,7 @@ function Device({ pad, pads, onPick, calibrate }: { pad?: DeviceInfo; pads: Devi
         <Toggle label={t(L('Arm by itself when the throttle is down', 'Gaz kapalıyken kendi arm olsun'))} value={c.auto_arm} onChange={(v) => set({ auto_arm: v })} hint={t(L('Ignored as soon as an arm switch is assigned.', 'Arm anahtarı atanınca devre dışı kalır.'))} />
         <SegmentedControl label={t(L('Stick layout shown', 'Gösterilen stick düzeni'))} value={settings.value.osd.sticks_mode} onChange={(v) => setSetting('osd', { sticks_mode: v })} options={([1, 2, 3, 4] as const).map((m) => ({ value: m, label: t(L('Mode {n}', 'Mod {n}'), { n: m }), hint: m === 2 ? t(L('Throttle and yaw on the left. Most pilots fly this.', 'Gaz ve yaw solda. Çoğu pilot böyle uçar.')) : m === 1 ? t(L('Throttle on the right, pitch on the left.', 'Gaz sağda, pitch solda.')) : m === 3 ? t(L('Throttle and yaw on the right.', 'Gaz ve yaw sağda.')) : t(L('Throttle left, yaw right.', 'Gaz solda, yaw sağda.')) }))} />
       </Group>
-      {pad && <Axes pad={pad} />}
+      {pad && !pad.digital && <Axes pad={pad} />}
     </>
   );
 }

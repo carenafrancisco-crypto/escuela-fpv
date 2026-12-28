@@ -61,7 +61,7 @@ function Controller() {
         <StickView read={() => app.input.preview(pad.key)} mode={settings.value.osd.sticks_mode} label={t(L('Stick positions', 'Stick konumları'))} />
         <div><p><b>{pad.name}</b> <Tag color={pad.calibrated ? '--green' : '--yellow'}>{t(pad.calibrated ? L('Calibrated', 'Kalibre') : L('Found', 'Bulundu'))}</Tag></p>
           <p class="t-muted">{t(pad.type === 'radio' ? L('Move the sticks. If a dot does not reach the edge or goes the wrong way, calibrate. It takes a minute.', 'Stickleri oynat. Nokta kenara ulaşmıyor ya da ters gidiyorsa kalibre et, bir dakika sürer.') : L('Move the sticks. If the dots follow, you are ready.', 'Stickleri oynat. Noktalar takip ediyorsa hazırsın.'))}</p>
-          <Button variant={pad.type === 'radio' && !pad.calibrated ? 'plate' : 'solid'} icon="controller" onClick={() => setCal(true)}>{t(L('Calibrate', 'Kalibre et'))}</Button></div>
+          {!pad.digital && <Button variant={pad.type === 'radio' && !pad.calibrated ? 'plate' : 'solid'} icon="controller" onClick={() => setCal(true)}>{t(L('Calibrate', 'Kalibre et'))}</Button>}</div>
       </div>
     ) : <ul class="setup-ways">{ways.map((w) => <li key={w.name}><Icon name={w.icon} size={1.75} /><div><b>{w.name}</b><p class="t-muted">{w.text}</p></div></li>)}</ul>}
     {cal && pad && <CalibrationDialog pad={pad} onClose={() => setCal(false)} />}

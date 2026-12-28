@@ -411,6 +411,45 @@ describe('game pad', () => {
   });
 });
 
+describe('twin USB receiver with digital sticks', () => {
+  const twin = (i: number): FakePad => new FakePad('Twin USB JoysticK (Vendor: 0810 Product: 0001)', i, [0, 0, 0, 0, 0, 0, 0, 0, 0, 3.28], 12);
+  let p: FakePad, rig: Rig;
+  beforeEach(() => { p = twin(1); rig = new Rig([twin(0), p]); });
+
+  it('the pad that moves flies, the right stick arrives as buttons, and every stick ramps and springs back', () => {
+    for (const [press, axis, sign] of [[0, 'pitch', 1], [2, 'pitch', -1], [1, 'roll', 1], [3, 'roll', -1]] as const) {
+      p.press(press);
+      const first = rig.step(0.05), later = rig.step(0.5);
+      expect(first.source).toBe('gamepad');
+      expect(first[axis] * sign).toBeGreaterThan(0); expect(first[axis] * sign).toBeLessThan(0.3);
+      expect(later[axis] * sign).toBeGreaterThan(0.5);
+      p.press(press, false);
+      expect(rig.step(0.5)[axis]).toBe(0);
+    }
+    p.axes[0] = -1; expect(rig.step(0.4).yaw).toBeLessThan(-0.5); p.axes[0] = 0; rig.step(0.5);
+    expect(rig.input.activeDevice.value.device).toMatchObject({ index: 1, digital: true });
+  });
+  it('gets the throttle help of the keys: up climbs, letting go hovers', () => {
+    p.press(1); rig.step(0.1); p.press(1, false); rig.step(0.3);
+    rig.input.assist = 'air'; rig.input.hoverThrottle = 0.3;
+    p.axes[1] = -1; expect(rig.step(0.8).throttle).toBeGreaterThan(0.33);
+    p.axes[1] = 0; expect(rig.step(1).throttle).toBeCloseTo(0.3, 2);
+    p.axes[1] = 1; expect(rig.step(0.5).throttle).toBeLessThan(0.27);
+  });
+  it('START starts and stops the motors, SELECT starts over, the sticks do nothing in a menu', () => {
+    p.press(1); rig.step(0.1); p.press(1, false); rig.input.disarm(); rig.step(0.3);
+    p.press(9); expect(rig.step(0.3)).toMatchObject({ arm: true, actions: ['arm_toggle'] }); p.press(9, false); rig.step(0.1);
+    p.press(8); expect(rig.step(0.1).actions).toEqual(['reset']); p.press(8, false); rig.step(0.1);
+    rig.flying = false; p.press(1); expect(rig.step(0.4).roll).toBe(0);
+  });
+  it('with ANALOG on it flies proportionally', () => {
+    for (const v of [0.2, 0.35, 0.5, 0.5, 0.5, 0.5]) { p.axes[5] = v; rig.step(0.016); }
+    expect(rig.input.activeDevice.value.device).toMatchObject({ digital: false });
+    const half = rig.step(0.5).roll;
+    expect(half).toBeGreaterThan(0.2); expect(half).toBeLessThan(0.5);
+  });
+});
+
 describe('keyboard', () => {
   it('ramps the sticks and springs back', () => {
     const rig = new Rig();
